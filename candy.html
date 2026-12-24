@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Una casita para Candy</title>
+<meta name="claude:search" content="Tarjeta navideña interactiva en 3D de Paco, del área de TICs, para Candy, usuaria de la Secretaría de las Mujeres: una casita de jengibre con betún y dulces sobre un escritorio. Al encenderla se prenden las ventanas, sale humo de la chimenea y cae nieve; cada vez que se toca aparece un mensaje de agradecimiento. Se gira 360 grados y tiene música de caja.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Figtree:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--sky:#123326;--ink:#3a1450;--panel:#fff6ea;--on:#3a0d1c;--pink:#c4163a;--soft:#f1dcc4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:500 16px/1.45 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #3a1450}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{flex:1;min-height:0;position:relative;background:linear-gradient(#123326,#2a1a14)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+header{position:absolute;z-index:1;inset:0 0 auto;padding:12px 16px;color:#fff;text-shadow:0 1px 5px #123326;text-align:center;pointer-events:none}
+h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+header p{margin:4px 0 0}
+</style>
+<style>
+#intro{position:absolute;z-index:5;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(12px,2.4vh,28px) 24px clamp(28px,6vh,60px);text-align:center;color:#fff;background:linear-gradient(#08180ff2,#08180f26 48%,#08180ff2);transition:opacity .9s}
+#intro.out{opacity:0;pointer-events:none}
+#intro h2{margin:0;max-width:13em;font:400 clamp(30px,7.6vw,48px)/1.08 "Yeseva One",Georgia,serif;text-wrap:balance}
+#boot{list-style:none;margin:20px auto 0;padding:0;width:min(330px,84vw);font:500 16px/1.9 ui-monospace,Menlo,Consolas,monospace;font-size:15px}#boot li{display:flex;justify-content:space-between;text-align:left;animation:ln .4s both}#boot li:nth-child(2){animation-delay:.6s}#boot li:nth-child(3){animation-delay:1.2s}#boot b{color:#7df0b4}@keyframes ln{from{opacity:0}}
+#intro #de{margin:10px 0 0}
+#intro p{margin:0 0 16px;font-size:17px}
+#go{min-height:60px;padding:0 34px;border-radius:30px;background:#ffd166;color:#0b2b23;font-weight:700;font-size:19px;animation:lat 2.2s ease-in-out infinite}
+@keyframes lat{50%{box-shadow:0 0 0 10px #ffd16633,0 0 44px #ffd166aa}}
+#son{position:absolute;z-index:3;top:10px;right:12px;width:46px;height:46px;border-radius:50%;background:#123326cc;color:#fff;display:grid;place-items:center}
+#son svg{width:22px;height:22px}#son[aria-pressed=true] .no{display:none}#son[aria-pressed=false] .si{display:none}
+.esp header,.esp footer,.esp #son{opacity:0;visibility:hidden}
+header,footer,#son{transition:opacity .8s,visibility .8s}
+</style>
+<main class="esp" id="esc"><div id="intro"><div><h2>Candy, en esta casita hay algo para ti</h2><p id="de">De Paco, del equipo de TICs</p></div><div><p>Está a oscuras… falta tu luz</p><button id="go">Encender la casita</button></div></div>
+<button id="son" aria-pressed="false" aria-label="Música"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="si" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path class="no" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button><header><h1>Una casita de jengibre para Candy, de Paco</h1><p id="sub">Toca la casita para otro mensaje</p></header>
+<canvas id="c" tabindex="0" aria-label="Casita de jengibre en 3D. Gira con el dedo o las flechas; toca la casita o usa la barra espaciadora para leer un mensaje."></canvas>
+<style>
+footer{position:absolute;z-index:2;inset:auto 0 0;background:var(--panel);color:var(--on);border-radius:20px 20px 0 0;box-shadow:0 -4px 18px #0006}
+footer>*{max-width:760px;margin:auto}
+#tog{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:0 18px;background:none;text-align:left}
+#tog .fl{width:24px;height:24px;flex:none}
+#tog b{flex:1;font:600 17px/1.2 "Yeseva One",Georgia,serif}
+#tog small{display:block;font:500 13px/1.3 Figtree,system-ui,sans-serif;color:#7a3b3f}
+#tog i{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:700;color:var(--pink)}
+#tog i svg{width:18px;height:18px;transition:transform .3s}
+#tog[aria-expanded=true] i svg{transform:rotate(180deg)}
+#hoja{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .35s ease,visibility .35s}
+#hoja.on{grid-template-rows:1fr;visibility:visible}
+#hoja>div{overflow:hidden;padding:0 16px}
+#m{margin:0;min-height:3.2em;display:grid;align-items:center;text-align:center;font:400 clamp(23px,6.3vw,32px)/1.2 "Yeseva One",Georgia,serif;text-wrap:balance}
+#m.in{animation:up .45s ease-out}@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.row button{min-height:46px;padding:0 16px;font-size:15px;border-radius:23px;background:var(--soft)}
+.row #next{background:var(--pink);color:#fff;font-weight:700}
+#n{text-align:center;margin:8px 0 14px;font-size:14px;color:#7a3b3f}
+</style>
+<footer>
+<button id="tog" aria-expanded="false" aria-controls="hoja"><svg class="fl" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-9 11V-1L0-9 9-1v12z" fill="#b8692e"/><path d="M-11 0L0-10 11 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="-3" y="3" width="6" height="8" fill="#ffd36b"/></svg><b>De Paco<small>TICs · Secretaría de las Mujeres</small></b><i><span id="tt">Mensajes</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 12l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>
+<div id="hoja"><div>
+<p id="m" aria-live="polite">Candy, gracias por tu paciencia y tu confianza este año.</p>
+<div class="row"><button id="next">Otro mensaje</button><button id="copy">Copiar</button></div>
+<p id="n"></p>
+</div></div></footer></main>
+<script>
+{
+// Para cambiar los mensajes, edita esta lista. 
+const MSG=["Candy, gracias por tu paciencia y tu confianza este año.", "Contigo los tickets se resuelven más fácil. ¡Gracias!", "Que esta Navidad tu casa se llene de calor, como esta casita.", "Gracias por tu buena actitud, incluso en los días difíciles.", "Que tu equipo y tu internet no fallen en todo 2027.", "Te deseamos fiestas tranquilas, con mucho descanso y cero pendientes.", "Que el año nuevo te traiga salud y muchas alegrías.", "Feliz Navidad, Candy. Con aprecio, Paco y el equipo de TICs."];
+const $=i=>document.getElementById(i),seen=new Set([0]);let cur=0,v=null;
+const show=i=>{cur=i;seen.add(i);const m=$('m');m.textContent=MSG[i];m.classList.remove('in');void m.offsetWidth;m.classList.add('in');$('n').textContent=seen.size==MSG.length?`Leíste los ${MSG.length} mensajes`:`${seen.size} de ${MSG.length} mensajes leídos`;v?.open(i)};
+const otro=()=>{const i=MSG.findIndex((_,i)=>!seen.has(i));show(i<0?(cur+1)%MSG.length:i)};$('next').onclick=otro;
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText(MSG[cur]);b.textContent='Copiado'}catch(e){b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1800)};
+const panel=o=>{$('hoja').classList.toggle('on',o);$('tog').setAttribute('aria-expanded',o);$('tt').textContent=o?'Cerrar':'Mensajes';v?.sheet(o)};
+$('tog').onclick=()=>panel(!$('hoja').classList.contains('on'));
+show(0);
+// Noche de paz (Gruber, 1818) en caja de música
+const NV='G1.5 A.5 G1 E3 G1.5 A.5 G1 E3 d2 d1 B3 c2 c1 G3 A2 A1 c1.5 B.5 A1 G1.5 A.5 G1 E3 A2 A1 c1.5 B.5 A1 G1.5 A.5 G1 E3 d2 d1 f1.5 d.5 B1 c3 e3 c1.5 G.5 E1 G1.5 F.5 D1 C6'.split(' '),NH={C:72,D:74,E:76,F:77,G:79,A:81,B:83,c:84,d:86,e:88,f:89};
+let ac=null,tm=0;const mudo=()=>{clearTimeout(tm);ac?.close();ac=null;$('son').setAttribute('aria-pressed',false)};
+const toca=w=>{let t=ac.currentTime+w;for(const z of NV){const l=+z.slice(1)*.66,f=440*2**((NH[z[0]]-69)/12);for(const[k,g]of[[1,.09],[2,.03],[.5,.035]]){const o=ac.createOscillator(),a=ac.createGain();o.type='sine';o.frequency.value=f*k;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.01);a.gain.exponentialRampToValueAtTime(.0005,t+l+1);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+l+1.1)}t+=l}tm=setTimeout(()=>toca(.5),(t-ac.currentTime+1)*1e3)};
+const musica=w=>{try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();toca(w);$('son').setAttribute('aria-pressed',true)}catch(e){ac=null}};
+$('son').onclick=()=>ac?mudo():musica(.1);
+let on=false;const listo=()=>{$('esc').classList.remove('esp')};
+$('go').onclick=()=>{if(on)return;on=true;$('intro').classList.add('out');$('intro').inert=true;musica(.4);v?v.encender():listo()};
+const make=()=>{
+ const T=THREE,cv=$('c'),rn=new T.WebGLRenderer({canvas:cv,antialias:true}),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ rn.setPixelRatio(Math.min(devicePixelRatio||1,2));rn.outputEncoding=T.sRGBEncoding;rn.toneMapping=T.ACESFilmicToneMapping;rn.toneMappingExposure=1;rn.shadowMap.enabled=true;rn.shadowMap.type=T.PCFSoftShadowMap;rn.shadowMap.autoUpdate=false;rn.shadowMap.needsUpdate=true;
+ let r=11;const R=()=>(r=r*16807%2147483647)/2147483647,col=c=>new T.Color(c).convertSRGBToLinear(),V=(x,y,z)=>new T.Vector3(x,y,z);
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(45,1,.1,300);sc.fog=new T.Fog(col('#1d4a55'),34,125);
+ const mats={},mt=c=>mats[c]??=new T.MeshLambertMaterial({color:col(c),side:T.DoubleSide}),ge={},G=(k,...a)=>ge[k+a]??=new T[k+'Geometry'](...a);
+ const put=(g,geo,c,p=[0,0,0],s=[1,1,1],ro=[0,0,0])=>{const o=new T.Mesh(geo,typeof c=='string'?mt(c):c);o.position.set(...p);o.scale.set(...s);o.rotation.set(...ro);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+ const ball=(g,c,p,s,ro)=>put(g,G('Sphere',1,20,14),c,p,s.length?s:[s,s,s],ro),cyl=(g,c,p,a,b,h,ro)=>put(g,G('Cylinder',a,b,h,18),c,p,[1,1,1],ro),box=(g,c,p,s,ro)=>put(g,G('Box',1,1,1),c,p,s,ro);
+ const rod=(g,c,a,b,ra,rb)=>{const A=V(...a),B=V(...b),o=put(g,G('Cylinder',rb,ra,1,12),c);o.position.copy(A).add(B).multiplyScalar(.5);o.scale.y=A.distanceTo(B);o.quaternion.setFromUnitVectors(V(0,1,0),B.sub(A).normalize())};
+ const tx=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t},grad=(...a)=>tx(4,256,c=>{const g=c.createLinearGradient(0,0,0,256);for(const[p,k]of a)g.addColorStop(p,k);c.fillStyle=g;c.fillRect(0,0,4,256)});
+ sc.fog=null;const room=new T.MeshBasicMaterial({side:T.BackSide,toneMapped:false,map:grad([.15,'#0c2219'],[.42,'#1e4a36'],[.52,'#3b5a3e'],[.7,'#14281c'])});sc.add(new T.Mesh(new T.SphereGeometry(140,32,24),room));
+ const hemi=new T.HemisphereLight(0xffe6d0,0x7a2a2a,.2);sc.add(hemi);const sun=new T.DirectionalLight(0xfff0d8,.2);sun.position.set(-12,22,15);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15,far:60});sun.shadow.bias=-.002;sc.add(sun);
+ const wt=tx(64,64,c=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.2,'rgba(255,255,255,.75)');g.addColorStop(.5,'rgba(255,255,255,.16)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64)}),disk=tx(64,64,c=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.85,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64)});
+ const pts=(par,P,C,z,map,add)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));if(C)g.setAttribute('color',new T.Float32BufferAttribute(C,3));const o=new T.Points(g,new T.PointsMaterial({size:z,map,vertexColors:!!C,transparent:true,depthWrite:false,toneMapped:false,blending:add?T.AdditiveBlending:T.NormalBlending}));o.frustumCulled=false;par.add(o);return o};
+ // luces desenfocadas del fondo
+ const bk=[3.2,5.5].map((z,k)=>{const P=[],C=[];for(let i=0;i<80;i++){const a=R()*6.283,d=48+R()*20;P.push(Math.cos(a)*d,-4+R()*44,Math.sin(a)*d);C.push(...col(['#ffc45a','#ff8f5a','#ffe3a8','#ff5a5a'][i%4]).toArray())}const o=pts(sc,P,C,z,disk,1);o.material.opacity=0;return o});
+ // escritorio
+ const desk=new T.Mesh(new T.CylinderGeometry(17,17,.8,72),[mt('#5b2c18'),new T.MeshLambertMaterial({map:tx(1024,1024,c=>{for(let i=0;i<16;i++){c.fillStyle=['#8a4a29','#935030','#814324','#9a5733'][i*7%4];c.fillRect(0,i*64,1024,64);c.fillStyle='#5f2f19';c.fillRect(0,i*64,1024,3);for(let j=0;j<9;j++){c.fillStyle='rgba(60,25,10,.13)';c.fillRect(R()*800,i*64+6+R()*52,120+R()*300,2)}}})}),mt('#5b2c18')]);desk.position.y=-.4;desk.receiveShadow=true;sc.add(desk);
+ {const k=new T.Group();k.position.set(-.5,0,9.2);k.rotation.y=.06;sc.add(k);box(k,'#f3ead8',[0,.2,0],[7.4,.36,2.7]);for(let y=0;y<4;y++)for(let x=0;x<13;x++)box(k,(x+y*13)%17==5?'#c01c2b':(x==12||x==0)?'#cdbf9f':'#fffaf0',[-3.25+x*.54,.46,-.95+y*.56],[.45,.2,.45]);box(k,'#fffaf0',[0,.46,1.14],[3,.2,.3])}
+ {const g=new T.Group();g.position.set(6.9,0,5.6);sc.add(g);put(g,G('Cylinder',.95,.8,1.9,32),'#1f3f78',[0,.95,0]);cyl(g,'#4a2214',[0,1.88,0],.84,.84,.06);put(g,G('Torus',.5,.13,10,24),'#1f3f78',[1.1,1,0]);for(let i=0;i<5;i++)ball(g,'#fffaf0',[Math.cos(i*1.3)*.4,1.95,Math.sin(i*1.3)*.4],[.2,.1,.2]);rod(g,'#f4f1e6',[.3,1.8,-.2],[.6,3,-.4],.09,.09);for(const y of[.2,.5,.8])ball(g,'#c01c2b',[.3+y*.3,1.8+y*1.2,-.2-y*.2],.1)}
+ [[-7.2,4.6,'#1f3f78','#ffc94d',1.9],[-8.4,1.4,'#f3ead8','#c01c2b',1.5],[8.4,-.5,'#ffc94d','#8f141f',1.7],[-6.4,-5.4,'#c01c2b','#fffaf0',2],[5.5,-7,'#1f3f78','#fffaf0',1.6]].forEach(([x,z,c,l,h],i)=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=i*.7+.3;sc.add(g);box(g,c,[0,h/2,0],[2,h,2]);box(g,l,[0,h/2,0],[.34,h+.02,2.03]);box(g,l,[0,h/2,0],[2.03,h+.02,.34]);for(const q of[-1,1])ball(g,l,[q*.36,h+.2,0],[.4,.2,.17],[0,0,q*.5])});
+ // casita de jengibre
+ const tx2=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t};
+ const BX=new T.Group();sc.add(BX);const JE='#b8692e',BE='#fffaf2',W2=5,D2=4,H2=3.1;const gen=new T.MeshLambertMaterial({map:tx2(256,256,c=>{c.fillStyle='#b8692e';c.fillRect(0,0,256,256);for(let i=0;i<900;i++){c.fillStyle=`rgba(${120+R()*40},${60+R()*20},20,.35)`;c.fillRect(R()*256,R()*256,2,2)}})});
+ put(BX,G('Box',1,1,1),gen,[0,H2/2,0],[W2,H2,D2]);for(const z of[-1,1]){const sh=new T.Shape();sh.moveTo(-W2/2,0);sh.lineTo(W2/2,0);sh.lineTo(0,1.9);const o=put(BX,new T.ShapeGeometry(sh),gen,[0,H2,z*(D2/2+.001)]);if(z<0)o.rotation.y=Math.PI}
+ const an=Math.atan2(1.9,W2/2),rl=Math.hypot(1.9,W2/2)+.45;for(const q of[-1,1]){const g=new T.Group();g.position.set(0,H2+1.9,0);g.rotation.z=-q*(Math.PI/2-an);BX.add(g);put(g,G('Box',1,1,1),gen,[q*0,-rl/2,0],[.3,rl,D2+.7]).position.set(0,-rl/2,0);g.rotation.z=q*an-q*Math.PI/2;
+  const sn=put(g,G('Box',1,1,1),BE,[q*.17,-rl/2,0],[.12,rl+.05,D2+.75]);for(let i=0;i<7;i++)ball(g,BE,[q*.16,-rl-.02,-D2/2-.3+i*(D2+.6)/6],[.13,.22,.13]);for(let i=0;i<5;i++)ball(g,['#e0213f','#2fa860','#ffd23f','#5aa8ff','#ff7ad0'][i],[q*.26,-.5-i*.62,(i%2?.6:-.6)],.16)}
+ ball(BX,BE,[0,H2+1.95,0],[.3,.22,D2/2+.4]);cyl(BX,'#9a4a2a',[1.3,H2+1.6,-.8],.32,.32,1.4);box(BX,'#9a4a2a',[1.3,H2+1.4,-.8],[.7,1.6,.7]);box(BX,BE,[1.3,H2+2.25,-.8],[.82,.18,.82]);
+ for(const x of[-W2/2,W2/2])for(const z of[-D2/2,D2/2])cyl(BX,BE,[x,H2/2,z],.12,.12,H2+.05);for(const y of[.05,H2-.05])for(const z of[-1,1])cyl(BX,BE,[0,y,z*D2/2],.09,.09,W2,[0,0,Math.PI/2]);
+ const ven=[],vm=new T.MeshBasicMaterial({color:col('#3a2a1a')});const win=(g,x,y,z,ry)=>{const w=new T.Group();w.position.set(x,y,z);w.rotation.y=ry;g.add(w);box(w,BE,[0,0,0],[.95,1,.08]);const o=new T.Mesh(G('Plane',.78,.82),vm);o.position.z=.05;w.add(o);box(w,BE,[0,0,.07],[.07,.84,.03]);box(w,BE,[0,0,.07],[.8,.07,.03]);box(w,BE,[0,-.58,.06],[1.15,.14,.16])};
+ for(const x of[-1.45,1.45])win(BX,x,1.75,D2/2+.03,0);for(const z of[-1,1])win(BX,W2/2+.03,1.65,z*.9,Math.PI/2),win(BX,-W2/2-.03,1.65,z*.9,-Math.PI/2);win(BX,0,1.6,-D2/2-.03,Math.PI);
+ {const g=new T.Group();g.position.set(0,0,D2/2+.03);BX.add(g);box(g,'#7a3a1c',[0,.8,0],[1.05,1.6,.08]);const o=put(g,new T.CylinderGeometry(.53,.53,.08,24,1,false,0,Math.PI),'#7a3a1c',[0,1.6,0],[1,1,1],[Math.PI/2,0,0]);ball(g,'#ffd23f',[.32,.8,.08],.07);
+  for(let i=0;i<9;i++){const a=Math.PI*i/8;ball(g,BE,[-Math.cos(a)*.65,1.6+Math.sin(a)*.65,.06],.09)}for(const x of[-.72,.72])for(let i=0;i<6;i++)ball(g,BE,[x,.12+i*.3,.06],.08)}
+ {const m=new T.MeshBasicMaterial({map:tx2(512,150,c=>{c.fillStyle='#fffaf2';c.beginPath();c.roundRect(6,6,500,138,30);c.fill();c.strokeStyle='#e0213f';c.lineWidth=10;c.setLineDash([26,18]);c.stroke();c.fillStyle='#7a2a14';c.font='italic 700 82px Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Candy',256,80)})}),o=new T.Mesh(new T.PlaneGeometry(2.1,.62),m);o.position.set(0,H2+.62,D2/2+.04);BX.add(o)}
+ const caramelo=(x,z,ry)=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;sc.add(g);const P=[V(0,0,0),V(0,1.6,0),V(.1,1.95,0),V(.45,2.05,0),V(.65,1.8,0)];const c=document.createElement('canvas');c.width=64;c.height=256;const k=c.getContext('2d');k.fillStyle='#fff';k.fillRect(0,0,64,256);k.fillStyle='#e0213f';for(let i=-2;i<16;i++){k.beginPath();k.moveTo(0,i*18);k.lineTo(64,i*18+30);k.lineTo(64,i*18+40);k.lineTo(0,i*18+10);k.fill()}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,3);const o=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(P),40,.1,10),new T.MeshLambertMaterial({map:t}));o.castShadow=true;g.add(o)};caramelo(-3.1,2.2,.4);caramelo(3.1,2.1,2.6);
+ for(let i=0;i<9;i++){const a=i/9*6.283+.2,d=3.6+R()*.4;ball(sc,['#e0213f','#2fa860','#ffd23f','#ff7ad0','#5aa8ff'][i%5],[Math.cos(a)*d,.22,Math.sin(a)*d],[.26,.22,.26])}
+ for(const[x,z]of[[-1.8,2.6],[2.2,-2.6],[-2.6,-2.3]]){const g=new T.Group();g.position.set(x,0,z);sc.add(g);[[.75,1.1,.6],[.55,.9,1.2],[.35,.7,1.7]].forEach(([a,h,y])=>{put(g,G('Cone',a,h,14),'#2f7048',[0,y,0]);put(g,G('Torus',a*.85,.06,6,20),BE,[0,y-h/2+.06,0],[1,1,.8],[Math.PI/2,0,0])})}
+ const luzC=new T.PointLight(0xffb45a,0,9,1.3);luzC.position.set(0,1.7,0);sc.add(luzC);const luzF=new T.PointLight(0xffc27a,0,10,1.4);luzF.position.set(0,1.8,D2/2+1.4);sc.add(luzF);const brillo=new T.Sprite(new T.SpriteMaterial({map:wt,color:col('#ffcf7a'),transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0}));brillo.position.set(0,1.8,D2/2+.3);brillo.scale.set(8,5,1);sc.add(brillo);
+ const HN=40,hu=Array.from({length:HN},()=>({y:R()*3,f:R()*6})),hum=pts(sc,new Float32Array(HN*3),null,.9,wt);hum.material.color=col('#e8e4df');
+ const NS=320,nv=Array.from({length:NS},()=>({x:(R()-.5)*16,y:R()*12,z:(R()-.5)*16,k:.4+R()*.6})),nie=pts(sc,new Float32Array(NS*3),null,.2,wt);
+ // animación
+ let yaw=.45,pit=.2,rad=18,spin=!calm,raf=0,last=0,sh0=0,sh1=0,t0=0,L=0,E1=0,done=false,hop=0;
+ const fr=t=>{raf=0;const dt=Math.min(50,t-last)/1e3;last=t;if(t0&&!done){const u=calm?1:Math.min(1,(t-t0)/3600);L=u;E1=u*u*(3-2*u);if(u>=1){done=true;listo()}}
+  const S=(a,b)=>{const k=Math.max(0,Math.min(1,(L-a)/(b-a)));return k*k*(3-2*k)},li=S(.1,.5);sh0=calm?sh1:sh0+(sh1-sh0)*Math.min(1,dt*6);
+  hemi.intensity=.3+.25*li;sun.intensity=.3+.35*li;room.color.setScalar(.55+.45*li);bk.forEach((o,i)=>o.material.opacity=li*(calm?.3:.26+.08*Math.sin(t*.001+i*2)));
+  hop=Math.max(0,hop-dt*1.4);const fl=calm?1:.9+.1*Math.sin(t*.011)*Math.sin(t*.007);vm.color.copy(col('#3a2a1a')).lerp(col('#ffc45a'),li*fl);luzC.intensity=1.3*li*fl+hop;luzF.intensity=.9*li+hop*.8;brillo.material.opacity=li*(.5+.4*hop);
+  BX.scale.set(1+Math.sin(hop*Math.PI)*.04,1-Math.sin(hop*Math.PI)*.05,1+Math.sin(hop*Math.PI)*.04);
+  const A=hum.geometry.attributes.position;hu.forEach((h,i)=>{if(!calm)h.y+=dt*.55;if(h.y>3)h.y=0;A.setXYZ(i,1.3+Math.sin(h.y*2+h.f)*.25*h.y,H2+2.4+h.y,-.8+Math.cos(h.y*1.7+h.f)*.2*h.y)});A.needsUpdate=true;hum.material.opacity=li*.35;
+  const B=nie.geometry.attributes.position;nv.forEach((n,i)=>{if(!calm)n.y-=dt*n.k;if(n.y<0)n.y=12;B.setXYZ(i,n.x+Math.sin(t*.0006+i)*.3,n.y,n.z)});B.needsUpdate=true;nie.material.opacity=S(.3,.7)*.9;
+  if(spin&&!calm&&t0)yaw+=dt*.07;const rr=rad*(1+(1-E1)*.1)-(calm?0:4*Math.sin(Math.PI*E1)),yy=yaw;cam.position.set(Math.sin(yy)*Math.cos(pit)*rr,3.2+Math.sin(pit)*rr,Math.cos(yy)*Math.cos(pit)*rr);cam.lookAt(0,3.1,0);const cw=cv.clientWidth,ch=cv.clientHeight;cam.setViewOffset(cw,ch,0,27+sh0-(1-E1)*ch*.08,cw,ch);rn.render(sc,cam);if(!calm)go()};
+ const go=()=>{if(!raf&&!document.hidden)raf=requestAnimationFrame(fr)};document.addEventListener('visibilitychange',go);
+ const size=()=>{const b=cv.parentNode.getBoundingClientRect();if(!b.width||!b.height)return;rn.setSize(b.width,b.height,false);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();go()};
+ rad=innerWidth<innerHeight?19:15;const ro=new ResizeObserver(size);ro.observe(cv.parentNode);
+ const ps=new Map();let mv=0;const gap=()=>{const[a,b]=[...ps.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])||1},cl=()=>{spin=false;pit=Math.max(-.12,Math.min(1.2,pit));rad=Math.max(11,Math.min(36,rad));go()};
+ cv.addEventListener('pointerdown',e=>{mv=ps.size?99:0;ps.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+ cv.addEventListener('pointermove',e=>{const o=ps.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];mv+=Math.hypot(dx,dy);if(ps.size==2){const g=gap();ps.set(e.pointerId,[e.clientX,e.clientY]);rad*=g/gap()}else{ps.set(e.pointerId,[e.clientX,e.clientY]);if(mv>6){yaw-=dx*.008;pit+=dy*.006}}if(mv>6)cl()});
+ cv.addEventListener('pointercancel',e=>ps.delete(e.pointerId));
+ cv.addEventListener('pointerup',e=>{const one=ps.size==1;ps.delete(e.pointerId);if(!done||!one||mv>6)return;const b=cv.getBoundingClientRect(),q=new T.Raycaster();q.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);if(q.intersectObject(BX,true).length){otro();panel(true);$('sub').hidden=true}});
+ cv.addEventListener('wheel',e=>{e.preventDefault();rad*=1+e.deltaY*.001;cl()},{passive:false});
+ cv.addEventListener('keydown',e=>{const d={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[e.key];if(d){yaw+=d[0];pit+=d[1]}else if(e.key=='+')rad*=.92;else if(e.key=='-')rad*=1.08;else if(e.key==' '&&done){otro();panel(true)}else return;e.preventDefault();cl()});
+ return{encender(){t0=performance.now();go()},sheet(o){sh1=o?95:0;go()},open(){if(done){hop=1;go()}}}};
+const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+const bad=e=>{console.error(e);if(on)listo();$('sub').textContent='Abre «Mensajes» para leer. La vista 3D no cargó en este dispositivo.'};
+s.onload=()=>{try{v=make();v.open(cur);window.__v=v;if(on)v.encender()}catch(e){v=null;bad(e)}};s.onerror=()=>bad('three');document.head.append(s);
+}
+</script></body></html>
