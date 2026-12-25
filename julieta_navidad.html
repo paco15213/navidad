@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Un carrusel para Julieta</title>
+<meta name="claude:search" content="Tarjeta de Navidad romántica en 3D para Julieta: un carrusel iluminado en una plaza nevada de noche, con caballitos que suben y bajan y un medallón con un corazón en el centro. Cada caballito guarda una frase de amor navideña; al tocarlos todos se abre una carta. Se gira 360 grados y tiene música de caja.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Figtree:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--sky:#1a0b2e;--ink:#3a1450;--panel:#fff4ec;--on:#4a1030;--pink:#c4164a;--soft:#f6d9d6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:500 16px/1.45 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #3a1450}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{flex:1;min-height:0;position:relative;background:linear-gradient(#1a0b2e,#3a1a3e)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+header{position:absolute;z-index:1;inset:0 0 auto;padding:12px 16px;color:#fff;text-shadow:0 1px 5px #1a0b2e;text-align:center;pointer-events:none}
+h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+header p{margin:4px 0 0}
+</style>
+<style>
+#intro{position:absolute;z-index:5;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(12px,2.4vh,28px) 24px clamp(28px,6vh,60px);text-align:center;color:#fff;background:linear-gradient(#0d0618e6,#0d061814 50%,#0d0618eb);transition:opacity .9s}
+#intro.out{opacity:0;pointer-events:none}
+#intro h2{margin:0;max-width:13em;font:600 clamp(48px,14vw,80px)/1.1 Lora,Georgia,serif;text-wrap:balance}
+#boot{list-style:none;margin:20px auto 0;padding:0;width:min(330px,84vw);font:500 16px/1.9 ui-monospace,Menlo,Consolas,monospace;font-size:15px}#boot li{display:flex;justify-content:space-between;text-align:left;animation:ln .4s both}#boot li:nth-child(2){animation-delay:.6s}#boot li:nth-child(3){animation-delay:1.2s}#boot b{color:#7df0b4}@keyframes ln{from{opacity:0}}
+#intro #de{margin:10px 0 0}
+#intro p{margin:0 0 16px;font-size:17px}
+#go{min-height:60px;padding:0 34px;border-radius:30px;background:#ffd166;color:#0b2b23;font-weight:700;font-size:19px;animation:lat 2.2s ease-in-out infinite}
+@keyframes lat{50%{box-shadow:0 0 0 10px #ffd16633,0 0 44px #ffd166aa}}
+#son{position:absolute;z-index:3;top:10px;right:12px;width:46px;height:46px;border-radius:50%;background:#1a0b2ecc;color:#fff;display:grid;place-items:center}
+#son svg{width:22px;height:22px}#son[aria-pressed=true] .no{display:none}#son[aria-pressed=false] .si{display:none}
+.esp header,.esp footer,.esp #son{opacity:0;visibility:hidden}
+header,footer,#son{transition:opacity .8s,visibility .8s}
+</style>
+<main class="esp" id="esc"><div id="intro"><div><h2>Julieta</h2><p id="de">Esta Navidad tiene una vuelta solo para ti</p></div><div><p>Con amor, de Paco</p><button id="go">Encender el carrusel</button></div></div>
+<button id="son" aria-pressed="false" aria-label="Música"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="si" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path class="no" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button><header><h1>Un carrusel de Navidad para Julieta</h1><p id="sub">Toca un caballito</p></header>
+<canvas id="c" tabindex="0" aria-label="Carrusel navideño en 3D. Gira con el dedo o las flechas; toca un caballito o usa la barra espaciadora para leer una frase."></canvas>
+<style>
+footer{position:absolute;z-index:2;inset:auto 0 0;background:var(--panel);color:var(--on);border-radius:20px 20px 0 0;box-shadow:0 -4px 18px #0006}
+footer>*{max-width:760px;margin:auto}
+#tog{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:0 18px;background:none;text-align:left}
+#tog .fl{width:24px;height:24px;flex:none}
+#tog b{flex:1;font:600 16px/1.2 Lora,Georgia,serif}
+#tog small{display:block;font:500 13px/1.3 Figtree,system-ui,sans-serif;color:#7a3b3f}
+#tog i{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:700;color:var(--pink)}
+#tog i svg{width:18px;height:18px;transition:transform .3s}
+#tog[aria-expanded=true] i svg{transform:rotate(180deg)}
+#hoja{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .35s ease,visibility .35s}
+#hoja.on{grid-template-rows:1fr;visibility:visible}
+#hoja>div{overflow:hidden;padding:0 16px}
+#m{margin:0;min-height:3.2em;display:grid;align-items:center;text-align:center;font:600 clamp(21px,5.6vw,27px)/1.3 Lora,Georgia,serif;text-wrap:balance}
+#m.in{animation:up .45s ease-out}@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.row button{min-height:46px;padding:0 16px;font-size:15px;border-radius:23px;background:var(--soft)}
+.row #next{background:var(--pink);color:#fff;font-weight:700}
+#n{text-align:center;margin:8px 0 14px;font-size:14px;color:#7a3b3f}
+</style>
+<footer>
+<button id="tog" aria-expanded="false" aria-controls="hoja"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S2.500 15 2.500 8.600A5 5 0 0 1 12 6.200 5 5 0 0 1 21.500 8.600C21.500 15 12 21 12 21z" fill="#d42a5b"/></svg><b>Para Julieta<small>De Paco, con amor</small></b><i><span id="tt">Mensajes</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 12l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>
+<div id="hoja"><div>
+<p id="m" aria-live="polite">Mi regalo favorito de este año no cabe en una caja: eres tú.</p>
+<div class="row"><button id="next">Otro caballito</button><button id="copy">Copiar</button></div>
+<p id="n"></p>
+</div></div></footer><style>
+#carta{position:absolute;z-index:6;inset:0;display:grid;place-items:center;padding:20px;background:#0509208c;opacity:0;visibility:hidden;transition:opacity .9s,visibility .9s;overflow:auto}
+#carta.on{opacity:1;visibility:visible}
+#carta article{width:min(440px,100%);margin:auto;padding:30px 26px 22px;background:#fffaf3;color:#4a1230;border-radius:6px;box-shadow:0 18px 50px #05092099;transform:translateY(26px);transition:transform .9s;font:600 17px/1.6 Lora,Georgia,serif}
+#carta.on article{transform:none}
+#carta h2{margin:0 0 12px;font:600 30px/1.1 Lora,Georgia,serif;color:#c01f50}
+#carta p{margin:0 0 12px}#carta .f{font:600 21px/1.3 Lora,Georgia,serif;color:#c01f50;margin:18px 0 20px}
+#carta button{min-height:46px;padding:0 20px;border-radius:23px;background:#d42a5b;color:#fff;font:700 16px Figtree,system-ui,sans-serif}
+</style>
+<!-- FOTO: para cambiarla, sustituye esta imagen -->
+<div id="carta" role="dialog" aria-label="Carta para Julieta"><article>
+<!-- CARTA: cambia aquí el texto final -->
+<h2>Julieta:</h2>
+<p>Esta Navidad no necesito pedir nada. Lo más bonito que me pasó este año ya está aquí, y se llama Julieta.</p>
+<p>Gracias por cada abrazo, por tu paciencia y por hacer que hasta los días normales se sientan especiales.</p>
+<p>Esta es nuestra segunda Navidad juntos, y quiero muchas más a tu lado. Te quiero.</p>
+<p class="f">Feliz Navidad, mi amor. Paco</p>
+<button id="volver">Volver al carrusel</button></article></main>
+<script>
+{
+// Para cambiar los mensajes, edita esta lista. 
+const MSG=["Mi regalo favorito de este año no cabe en una caja: eres tú.", "Contigo, diciembre se siente más calientito.", "Quiero todas mis Navidades a tu lado.", "Tu risa es mi canción navideña favorita.", "Si Santa me pregunta qué quiero, ya lo tengo: a ti.", "Gracias por hacer de este año el más bonito."];
+const $=i=>document.getElementById(i),seen=new Set([0]);let cur=0,v=null;
+const show=i=>{cur=i;seen.add(i);const m=$('m');m.textContent=MSG[i];m.classList.remove('in');void m.offsetWidth;m.classList.add('in');$('n').textContent=seen.size==MSG.length?`Montaste los ${MSG.length} caballitos`:`${seen.size} de ${MSG.length} caballitos`;v?.open(i)};
+const pide=()=>{const f=seen.size==MSG.length;$('next').textContent=f?'Abrir tu carta':'Otro caballito'};
+$('volver').onclick=()=>{$('carta').classList.remove('on');v?.gira()};
+const otro=()=>{if(seen.size==MSG.length){panel(false);$('carta').classList.add('on');return}show(MSG.findIndex((_,i)=>!seen.has(i)));pide()};$('next').onclick=otro;
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText(MSG[cur]);b.textContent='Copiado'}catch(e){b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1800)};
+const panel=o=>{$('hoja').classList.toggle('on',o);$('tog').setAttribute('aria-expanded',o);$('tt').textContent=o?'Cerrar':'Mensajes';v?.sheet(o)};
+$('tog').onclick=()=>panel(!$('hoja').classList.contains('on'));
+show(0);
+// Noche de paz (Gruber, 1818) en caja de música
+const NV='G1.5 A.5 G1 E3 G1.5 A.5 G1 E3 d2 d1 B3 c2 c1 G3 A2 A1 c1.5 B.5 A1 G1.5 A.5 G1 E3 A2 A1 c1.5 B.5 A1 G1.5 A.5 G1 E3 d2 d1 f1.5 d.5 B1 c3 e3 c1.5 G.5 E1 G1.5 F.5 D1 C6'.split(' '),NH={C:72,D:74,E:76,F:77,G:79,A:81,B:83,c:84,d:86,e:88,f:89};
+let ac=null,tm=0;const mudo=()=>{clearTimeout(tm);ac?.close();ac=null;$('son').setAttribute('aria-pressed',false)};
+const toca=w=>{let t=ac.currentTime+w;for(const z of NV){const l=+z.slice(1)*.66,f=440*2**((NH[z[0]]-69)/12);for(const[k,g]of[[1,.09],[2,.03],[.5,.035]]){const o=ac.createOscillator(),a=ac.createGain();o.type='sine';o.frequency.value=f*k;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.01);a.gain.exponentialRampToValueAtTime(.0005,t+l+1);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+l+1.1)}t+=l}tm=setTimeout(()=>toca(.5),(t-ac.currentTime+1)*1e3)};
+const musica=w=>{try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();toca(w);$('son').setAttribute('aria-pressed',true)}catch(e){ac=null}};
+$('son').onclick=()=>ac?mudo():musica(.1);
+let on=false;const listo=()=>{$('esc').classList.remove('esp')};
+$('go').onclick=()=>{if(on)return;on=true;$('intro').classList.add('out');$('intro').inert=true;musica(.4);v?v.encender():listo()};
+const make=()=>{
+ const T=THREE,cv=$('c'),rn=new T.WebGLRenderer({canvas:cv,antialias:true}),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ rn.setPixelRatio(Math.min(devicePixelRatio||1,2));rn.outputEncoding=T.sRGBEncoding;rn.toneMapping=T.ACESFilmicToneMapping;rn.toneMappingExposure=1;rn.shadowMap.enabled=true;rn.shadowMap.type=T.PCFSoftShadowMap;rn.shadowMap.autoUpdate=false;rn.shadowMap.needsUpdate=true;
+ let r=11;const R=()=>(r=r*16807%2147483647)/2147483647,col=c=>new T.Color(c).convertSRGBToLinear(),V=(x,y,z)=>new T.Vector3(x,y,z);
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(45,1,.1,300);sc.fog=new T.Fog(col('#1d4a55'),34,125);
+ const mats={},mt=c=>mats[c]??=new T.MeshLambertMaterial({color:col(c),side:T.DoubleSide}),ge={},G=(k,...a)=>ge[k+a]??=new T[k+'Geometry'](...a);
+ const put=(g,geo,c,p=[0,0,0],s=[1,1,1],ro=[0,0,0])=>{const o=new T.Mesh(geo,mt(c));o.position.set(...p);o.scale.set(...s);o.rotation.set(...ro);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+ const ball=(g,c,p,s,ro)=>put(g,G('Sphere',1,20,14),c,p,s.length?s:[s,s,s],ro),cyl=(g,c,p,a,b,h,ro)=>put(g,G('Cylinder',a,b,h,18),c,p,[1,1,1],ro),box=(g,c,p,s,ro)=>put(g,G('Box',1,1,1),c,p,s,ro);
+ const rod=(g,c,a,b,ra,rb)=>{const A=V(...a),B=V(...b),o=put(g,G('Cylinder',rb,ra,1,12),c);o.position.copy(A).add(B).multiplyScalar(.5);o.scale.y=A.distanceTo(B);o.quaternion.setFromUnitVectors(V(0,1,0),B.sub(A).normalize())};
+ const tx=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t},grad=(...a)=>tx(4,256,c=>{const g=c.createLinearGradient(0,0,0,256);for(const[p,k]of a)g.addColorStop(p,k);c.fillStyle=g;c.fillRect(0,0,4,256)});
+ const tz=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t};
+ sc.fog=new T.Fog(col('#3a2a55'),30,110);const sky=new T.MeshBasicMaterial({side:T.BackSide,fog:false,toneMapped:false,map:tz(4,256,c=>{const g=c.createLinearGradient(0,0,0,256);for(const[p,k]of[[.1,'#0a0620'],[.34,'#2a1650'],[.46,'#6a3a7a'],[.5,'#c9809a']])g.addColorStop(p,k);c.fillStyle=g;c.fillRect(0,0,4,256)})});sc.add(new T.Mesh(new T.SphereGeometry(140,32,24),sky));
+ const hemi=new T.HemisphereLight(0xc8c0ff,0x6a5a80,.35);sc.add(hemi);const sun=new T.DirectionalLight(0xffd9c0,.35);sun.position.set(-10,18,12);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,far:50});sun.shadow.bias=-.002;sc.add(sun);
+ const wt=tz(64,64,c=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.2,'rgba(255,255,255,.75)');g.addColorStop(.5,'rgba(255,255,255,.16)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64)});
+ const pts=(par,P,C,z,add=1)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));if(C)g.setAttribute('color',new T.Float32BufferAttribute(C,3));const o=new T.Points(g,new T.PointsMaterial({size:z,map:wt,vertexColors:!!C,transparent:true,depthWrite:false,toneMapped:false,fog:false,blending:add?T.AdditiveBlending:T.NormalBlending}));o.frustumCulled=false;par.add(o);return o};
+ {const P=[];for(let i=0;i<400;i++){const a=R()*6.283,e=.35+R()*1.2;P.push(130*Math.cos(e)*Math.cos(a),130*Math.sin(e),130*Math.cos(e)*Math.sin(a))}pts(sc,P,null,1.4)}
+ // plaza nevada
+ put(sc,new T.CircleGeometry(120,48),'#e9eef7',[0,0,0],[1,1,1],[-Math.PI/2,0,0]).castShadow=false;
+ for(let i=0;i<16;i++){const a=i/16*6.283+R()*.2,d=14+R()*8,g=new T.Group();g.position.set(Math.cos(a)*d,0,Math.sin(a)*d);const k=1+R()*.8;g.scale.setScalar(k);sc.add(g);cyl(g,'#5a3a2a',[0,.3,0],.12,.15,.6);[[1.2,1.5,1.1],[.9,1.3,1.9],[.6,1.1,2.6]].forEach(([a,h,y])=>{put(g,G('Cone',a,h,12),'#1d5a44',[0,y,0]);put(g,G('Cone',a*.75,h*.35,12),'#ffffff',[0,y+h*.33,0])})}
+ for(let i=0;i<22;i++){const a=i/22*6.283,d=40+R()*14;ball(sc,['#d8dff0','#c9d0e6'][i%2],[Math.cos(a)*d,-3,Math.sin(a)*d],[12+R()*6,8+R()*8,10]).castShadow=false}
+ const PO=[];for(let i=0;i<12;i++){const a=i/12*6.283+.26,d=9;PO.push([Math.cos(a)*d,Math.sin(a)*d]);cyl(sc,'#2a2a3a',[Math.cos(a)*d,1.6,Math.sin(a)*d],.07,.09,3.2);ball(sc,'#2a2a3a',[Math.cos(a)*d,3.25,Math.sin(a)*d],.12)}
+ const SP=[],SC=[],lc=['#ffd36b','#ff7ab0','#ffd36b','#fff2c8','#ff5a6a'].map(col);for(let i=0;i<12;i++){const[a,b]=PO[i],[c,d]=PO[(i+1)%12];for(let k=0;k<12;k++){const u=k/12;SP.push(a+(c-a)*u,3.2-Math.sin(u*Math.PI)*.6,b+(d-b)*u);SC.push(...lc[(i*12+k)%5].toArray())}}const guir=pts(sc,SP,SC,.55);guir.geometry.setDrawRange(0,0);
+ // carrusel
+ const CA=new T.Group();sc.add(CA);const OR='#e6b84a',RJ='#c4164a',CR2='#fff4ec';
+ cyl(sc,'#7a1838',[0,.18,0],4.5,4.6,.36);put(sc,G('Torus',4.55,.08,10,90),OR,[0,.36,0],[1,1,1],[Math.PI/2,0,0]);for(let i=0;i<3;i++)box(sc,'#d9cbbb',[0,.07+i*.12,4.7+i*.3],[1.6,.12,.3]);
+ const PLAT=new T.Group();CA.add(PLAT);cyl(PLAT,'#f4e6d8',[0,.42,0],4.3,4.3,.1);
+ const colM=new T.MeshLambertMaterial({map:tz(512,256,c=>{c.fillStyle='#fff4ec';c.fillRect(0,0,512,256);for(let i=0;i<8;i++){c.strokeStyle='#e6b84a';c.lineWidth=8;c.strokeRect(i*64+8,20,48,216);c.fillStyle=i%2?'#f7c9d2':'#fbe3e8';c.fillRect(i*64+14,26,36,204)}})});put(PLAT,G('Cylinder',1,1,4.2,8),colM,[0,2.5,0],[.95,1,.95]);
+ const fotoM=new T.MeshBasicMaterial({toneMapped:false,map:tz(512,680,c=>{const g=c.createLinearGradient(0,0,0,680);g.addColorStop(0,'#fff4ec');g.addColorStop(1,'#f7c9d2');c.fillStyle=g;c.fillRect(0,0,512,680);c.fillStyle='#c4164a';c.beginPath();c.moveTo(256,470);c.bezierCurveTo(60,330,90,110,256,215);c.bezierCurveTo(422,110,452,330,256,470);c.fill();c.fillStyle='#ffe9b0';c.font='600 80px Lora,Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillText('J & P',256,320);c.fillStyle='#7a1838';c.font='600 84px Lora,Georgia,serif';c.fillText('Julieta',256,580)})});
+ for(const q of[0,Math.PI]){const g=new T.Group();g.rotation.y=q;g.position.y=2.75;PLAT.add(g);const o=new T.Mesh(new T.CircleGeometry(1,48),fotoM);o.scale.set(.62,.82,1);o.position.z=.96;g.add(o);put(g,G('Torus',1,.06,10,48),OR,[0,0,.97],[.66,.86,1]);for(const d of[-1,1])ball(g,RJ,[d*.5,-.85,1],[.12,.09,.06])}
+ const roofM=new T.MeshLambertMaterial({map:tz(1024,64,c=>{for(let i=0;i<16;i++){c.fillStyle=i%2?'#c4164a':'#fff4ec';c.fillRect(i*64,0,64,64)}})});put(PLAT,new T.ConeGeometry(5,1.9,16,1,true),roofM,[0,5.55,0]);cyl(PLAT,OR,[0,4.62,0],5,5,.12);
+ const bandM=new T.MeshBasicMaterial({map:tz(2048,128,c=>{c.fillStyle='#7a1838';c.fillRect(0,0,2048,128);c.strokeStyle='#e6b84a';c.lineWidth=6;c.strokeRect(3,8,2042,112);c.fillStyle='#ffe9b0';c.font='600 70px Lora,Georgia,serif';c.textAlign='center';c.textBaseline='middle';for(const x of[512,1536])c.fillText('Feliz Navidad, Julieta ♥',x,68)})}),band=new T.Mesh(new T.CylinderGeometry(5.02,5.02,.62,64,1,true),bandM);band.position.y=4.95;PLAT.add(band);
+ for(let i=0;i<16;i++){const a=i/16*6.283;const o=put(PLAT,new T.CircleGeometry(.32,16,0,Math.PI),i%2?RJ:CR2,[Math.cos(a)*5.03,4.64,Math.sin(a)*5.03],[1,1,1],[Math.PI,-a+Math.PI/2,0])}
+ const BP=[],BC=[];for(let i=0;i<48;i++){const a=i/48*6.283;BP.push(Math.cos(a)*5.08,5.3,Math.sin(a)*5.08);BC.push(...col(i%3?'#ffd36b':'#fff2c8').toArray())}for(let i=0;i<24;i++){const a=i/24*6.283;for(let k=1;k<5;k++){const u=k/5;BP.push(Math.cos(a)*5*(1-u),5.0+1.9*u*.98-.35,Math.sin(a)*5*(1-u))}BC.push(...[1,2,3,4].flatMap(()=>col('#ffd36b').toArray()))}const bombi=pts(PLAT,BP,BC,.5);bombi.geometry.setDrawRange(0,0);
+ ball(PLAT,OR,[0,6.6,0],.28);cyl(PLAT,OR,[0,7,0],.04,.04,.8);{const sh=new T.Shape();sh.moveTo(0,0);sh.lineTo(.9,.22);sh.lineTo(0,.44);const o=put(PLAT,new T.ShapeGeometry(sh),RJ,[0,7.05,0]);o.castShadow=false}
+ // caballitos
+ const HC=[['#ffffff',RJ],['#f6d2a0','#2a6ad0'],['#3a2a2a',OR],['#ffffff','#2a9a6a'],['#c98a5e',RJ],['#ffffff','#8a4ad0']];
+ const CB=HC.map(([c,s2],i)=>{const a=i/6*6.283,p=new T.Group();p.position.set(Math.cos(a)*3.1,0,Math.sin(a)*3.1);p.rotation.y=-a;PLAT.add(p);cyl(p,OR,[0,2.6,0],.06,.06,4.2);const h=new T.Group();p.add(h);
+  ball(h,c,[0,0,0],[.36,.32,.75]);rod(h,c,[0,.15,.5],[0,.75,.82],.17,.13);ball(h,c,[0,.85,1.05],[.15,.17,.32]);for(const q of[-1,1]){put(h,G('Cone',.06,.2,8),c,[q*.08,1.05,.85]);ball(h,'#1a1218',[q*.12,.92,1.05],.035)}
+  for(let k=0;k<6;k++)ball(h,s2,[0,.35+k*.11,.42+k*.08],[.06,.09,.07]);rod(h,s2,[0,.1,-.7],[0,-.35,-1.05],.08,.03);
+  for(const[x,z,f]of[[-.18,.45,1],[.18,.45,1],[-.18,-.45,0],[.18,-.45,0]]){if(f){rod(h,c,[x,-.15,z],[x,-.3,z+.32],.07,.06);rod(h,c,[x,-.3,z+.32],[x,-.6,z+.25],.06,.05);ball(h,'#3a2a2a',[x,-.62,z+.25],.06)}else{rod(h,c,[x,-.15,z],[x,-.75,z-.1],.07,.05);ball(h,'#3a2a2a',[x,-.77,z-.1],.06)}}
+  box(h,s2,[0,.3,.05],[.42,.08,.5]);box(h,OR,[0,.34,.05],[.44,.03,.52]);put(h,G('Torus',.14,.02,6,16),OR,[.25,.05,.05],[1,1,1],[0,Math.PI/2,0]);put(h,G('Torus',.14,.02,6,16),OR,[-.25,.05,.05],[1,1,1],[0,Math.PI/2,0]);
+  const hl=pts(h,[0,1.2,0],col('#ffd36b').toArray(),2.2);hl.material.opacity=0;return{p,h,hl,f:i*1.05,on:0}});
+ const luzC=new T.PointLight(0xffc88a,0,16,1.2);luzC.position.set(0,4,0);sc.add(luzC);
+ // nieve y corazones
+ const NS=360,nv=Array.from({length:NS},()=>({x:(R()-.5)*30,y:R()*14,z:(R()-.5)*30,k:.4+R()*.5})),nie=pts(sc,new Float32Array(NS*3),null,.26,0);
+ const HN=26,hz=tz(64,64,c=>{c.fillStyle='#ff6a8c';c.beginPath();c.moveTo(32,56);c.bezierCurveTo(4,36,8,8,32,22);c.bezierCurveTo(56,8,60,36,32,56);c.fill()}),cor=Array.from({length:HN},()=>{const m=new T.SpriteMaterial({map:hz,transparent:true,depthWrite:false,opacity:0});const o=new T.Sprite(m);o.scale.set(.35,.35,1);sc.add(o);return{o,a:R()*6.283,d:4.8+R()*2,y:R()*6,k:.3+R()*.4}});
+ // animación
+ let yaw=0,pit=.2,rad=21,spin=!calm,raf=0,last=0,sh0=0,sh1=0,t0=0,L=0,E1=0,done=false,hop=0,giro=0,sel=-1;
+ const fr=t=>{raf=0;const dt=Math.min(50,t-last)/1e3;last=t;if(t0&&!done){const u=calm?1:Math.min(1,(t-t0)/4600);L=u;E1=u*u*(3-2*u);if(u>=1){done=true;listo()}}
+  const S=(a,b)=>{const k=Math.max(0,Math.min(1,(L-a)/(b-a)));return k*k*(3-2*k)},li=S(.05,.55);sh0=calm?sh1:sh0+(sh1-sh0)*Math.min(1,dt*6);
+  sky.color.setScalar(.55+.45*li);hemi.intensity=.35+.25*li;sun.intensity=.3+.35*li;luzC.intensity=1.6*li;guir.geometry.setDrawRange(0,Math.round(SP.length/3*S(.1,.6)));guir.material.opacity=calm?1:.75+.25*Math.sin(t*.003);bombi.geometry.setDrawRange(0,Math.round(BP.length/3*S(.25,.75)));bombi.material.opacity=calm?1:.7+.3*Math.sin(t*.005);bandM.color.setScalar(.3+.7*li);
+  giro+=calm?0:dt*.32*S(.3,.8);PLAT.rotation.y=giro;
+  CB.forEach((c,i)=>{c.h.position.y=1.7+(calm?0:Math.sin(t*.0022+c.f)*.35*S(.3,.8));c.hl.material.opacity=(sel==i?.9:0)*(calm?1:.7+.3*Math.sin(t*.006))});
+  const B=nie.geometry.attributes.position;nv.forEach((n,i)=>{if(!calm)n.y-=dt*n.k;if(n.y<0)n.y=14;B.setXYZ(i,n.x+Math.sin(t*.0005+i)*.3,n.y,n.z)});B.needsUpdate=true;nie.material.opacity=.9;
+  hop=Math.max(0,hop-dt*.5);cor.forEach((h,i)=>{if(!calm)h.y+=dt*h.k;if(h.y>7)h.y=0;h.o.position.set(Math.cos(h.a+t*.0002)*h.d,1+h.y,Math.sin(h.a+t*.0002)*h.d);h.o.material.opacity=(.25*S(.6,1)+.7*hop)*Math.sin(Math.min(1,h.y/7)*Math.PI)});
+  if(spin&&!calm&&t0)yaw+=dt*.06;const rr=rad*(1+(1-E1)*.1)-(calm?0:4*Math.sin(Math.PI*E1)),yy=yaw;cam.position.set(Math.sin(yy)*Math.cos(pit)*rr,3.4+Math.sin(pit)*rr,Math.cos(yy)*Math.cos(pit)*rr);cam.lookAt(0,3.6,0);const cw=cv.clientWidth,ch=cv.clientHeight;cam.setViewOffset(cw,ch,0,27+sh0-(1-E1)*ch*.08,cw,ch);rn.render(sc,cam);if(!calm)go()};
+ const go=()=>{if(!raf&&!document.hidden)raf=requestAnimationFrame(fr)};document.addEventListener('visibilitychange',go);
+ const size=()=>{const b=cv.parentNode.getBoundingClientRect();if(!b.width||!b.height)return;rn.setSize(b.width,b.height,false);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();go()};
+ rad=innerWidth<innerHeight?23:18;const ro=new ResizeObserver(size);ro.observe(cv.parentNode);
+ const ps=new Map();let mv=0;const gap=()=>{const[a,b]=[...ps.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])||1},cl=()=>{spin=false;pit=Math.max(-.12,Math.min(1.2,pit));rad=Math.max(11,Math.min(36,rad));go()};
+ cv.addEventListener('pointerdown',e=>{mv=ps.size?99:0;ps.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+ cv.addEventListener('pointermove',e=>{const o=ps.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];mv+=Math.hypot(dx,dy);if(ps.size==2){const g=gap();ps.set(e.pointerId,[e.clientX,e.clientY]);rad*=g/gap()}else{ps.set(e.pointerId,[e.clientX,e.clientY]);if(mv>6){yaw-=dx*.008;pit+=dy*.006}}if(mv>6)cl()});
+ cv.addEventListener('pointercancel',e=>ps.delete(e.pointerId));
+ cv.addEventListener('pointerup',e=>{const one=ps.size==1;ps.delete(e.pointerId);if(!done||!one||mv>6)return;const b=cv.getBoundingClientRect(),q=new T.Raycaster();q.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);{let m=-1;CB.forEach((c,i)=>{if(q.intersectObject(c.h,true).length)m=i});if(m>=0){show(m);pide();panel(true);$('sub').hidden=true}else if(q.intersectObject(CA,true).length){otro();panel(true);$('sub').hidden=true}}});
+ cv.addEventListener('wheel',e=>{e.preventDefault();rad*=1+e.deltaY*.001;cl()},{passive:false});
+ cv.addEventListener('keydown',e=>{const d={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[e.key];if(d){yaw+=d[0];pit+=d[1]}else if(e.key=='+')rad*=.92;else if(e.key=='-')rad*=1.08;else if(e.key==' '&&done){otro();panel(true)}else return;e.preventDefault();cl()});
+ return{encender(){t0=performance.now();go()},sheet(o){sh1=o?95:0;go()},open(i){sel=i;hop=1;go()},gira(){go()}}};
+const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+const bad=e=>{console.error(e);if(on)listo();$('sub').textContent='Abre «Mensajes» para leer. La vista 3D no cargó en este dispositivo.'};
+s.onload=()=>{try{v=make();v.open(cur);window.__v=v;if(on)v.encender()}catch(e){v=null;bad(e)}};s.onerror=()=>bad('three');document.head.append(s);
+}
+</script></body></html>
